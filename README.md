@@ -77,6 +77,33 @@ App 全包。前提是已通过 Stellar 拿到 ADB 权限。
 
 ---
 
+## 安装插件（dsh-go 手机 App）
+
+插件是给 AI 助手用的入口——装完之后 AI 才能调起命令桥。
+
+1. 解压 `dsh-plugin-cmdbridge-v1.2.0.zip`，得到 `local-cmd-bridge/` 目录
+2. 把整个目录放进：
+   ```
+   ~/.dsh/dsh-go/plugins/local-cmd-bridge/
+   ```
+3. 重启 dsh-go，或刷新插件
+4. 侧栏 / 功能页应出现「命令桥」面板，输入框上方出现状态条
+
+状态条显示：
+- **在线 · 127.0.0.1:18741** — 端口通
+- **离线（先刷入 KSU 模块）** — 连不上，检查 App 或模块是否在跑
+
+插件目录结构：
+
+```
+local-cmd-bridge/
+├── package.json          插件元信息与界面声明
+├── cordis.patch.yml      挂载点
+└── lib/index.js          全部逻辑
+```
+
+> 插件是纯 JS，没有编译产物，改完直接生效。
+
 ## 接进 AI 助手
 
 ### 端口与协议
@@ -205,6 +232,18 @@ chmod -R 000 /sdcard  /data           锁死权限
 |---|---|
 | `dsh-approver-4.5.apk` | App：弹窗审批 + 可选自带端口服务 |
 | `dsh_cmdbridge-v1.2.0.zip` | KSU/Magisk 模块：端口监听与执行 |
+| `dsh-plugin-cmdbridge-v1.2.0.zip` | dsh-go 插件：AI 侧的调用入口 |
+
+三者关系：
+
+```
+AI 助手
+   ↓ 插件（dsh-plugin-cmdbridge）
+   ↓ TCP 127.0.0.1:18741
+模块（有 root）  或  App（无 root）
+   ↓ 分级审批 / 护栏 / 审计
+执行命令
+```
 
 ---
 
